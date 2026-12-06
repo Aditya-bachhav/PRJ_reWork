@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block nav_corporate %}text-[#570012] border-b-2 border-[#570012] font-bold{% endblock %}
+{% block title %}Corporate Inquiry — Wrapp Delights{% endblock %}
+
+{% block content %}
+<section class="bg-surface py-12 mt-24">
+  <div class="w-full mx-auto px-3 md:px-6">
+
+    <!-- Hero -->
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-10">
+      <div class="max-w-2xl space-y-3">
+        <p class="wd-kicker text-primary">Corporate Gifting Desk</p>
+        <h1 class="text-4xl lg:text-[2.6rem] font-black tracking-tight leading-tight text-on-surface">
+          Bulk hampers, custom branding,
+          <span class="text-primary">quote in 2 hours.</span>
+        </h1>
+        <p class="text-sm text-on-surface-variant max-w-2xl">No cart, no checkout. Tell us your quantities, timeline, and branding needs—we'll reply fast with curated options and pricing.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#inquiryForm" class="wd-btn wd-btn-primary px-5 py-3">Submit Inquiry</a>
+          <a href="https://wa.me/{{ whatsapp_number|default:'917397827703' }}?text=Hi%2C%20I%20want%20to%20discuss%20a%20bulk%20corporate%20hamper%20order.%20Can%20you%20help%3F" target="_blank" class="wd-btn wd-btn-outline px-5 py-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">chat</span>
+            WhatsApp Us
+          </a>
+        </div>
+      </div>
+      <div class="bg-surface-container-low border border-outline-variant/40 px-5 py-4 w-full lg:w-[320px]">
+        <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-outline mb-2">Hotline</div>
+        <div class="flex items-center gap-3 mb-3">
+          <span class="material-symbols-outlined text-primary">call</span>
+          <div>
+            <div class="text-lg font-black text-on-surface">{{ phone_number|default:'+91 7397 827 703' }}</div>
+            <div class="text-xs text-on-surface-variant">Mon–Sat · 9am–7pm IST</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary">schedule</span>
+          <div class="text-xs text-on-surface-variant">Replies in ~2 business hours with tailored pricing.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-8 items-start">
+
+      <!-- Form Card -->
+      <div class="bg-surface-container-lowest border border-outline-variant/40 p-6 lg:p-7">
+        <div class="flex items-start justify-between gap-3 mb-6">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-outline">Step 1</p>
+            <h2 class="text-xl font-black text-on-surface leading-tight">Share your requirements</h2>
+            <p class="text-xs text-on-surface-variant mt-1">We use this to assemble options, pricing, and timelines.</p>
+          </div>
+          <span class="text-[11px] font-bold text-primary bg-primary-fixed px-3 py-1">2h SLA</span>
+        </div>
+
+        <form id="inquiryForm" method="post" class="space-y-5" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="hamper_id" value="{% if selected_hamper %}{{ selected_hamper.id }}{% endif %}">
+
+          <!-- Inquiry type -->
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-on-surface">Inquiry Type <span class="text-error">*</span></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="border border-outline-variant/40 p-3 flex flex-col gap-1 cursor-pointer transition-colors {% if selected_type == 'customize' or not selected_type %}ring-1 ring-primary border-primary{% endif %}">
+                <input type="radio" name="inquiry_type" value="customize" class="sr-only" {% if selected_type == 'customize' or not selected_type %}checked{% endif %}>
+                <span class="material-symbols-outlined text-primary">auto_awesome</span>
+                <span class="text-sm font-bold text-on-surface">Personalized</span>
+                <span class="text-[11px] text-on-surface-variant">Branding, curation, and custom kits</span>
+              </label>
+              <label class="border border-outline-variant/40 p-3 flex flex-col gap-1 cursor-pointer transition-colors {% if selected_type == 'bulk' %}ring-1 ring-primary border-primary{% endif %}">
+                <input type="radio" name="inquiry_type" value="bulk" class="sr-only" {% if selected_type == 'bulk' %}checked{% endif %}>
+                <span class="material-symbols-outlined text-primary">storefront</span>
+                <span class="text-sm font-bold text-on-surface">Corporate</span>
+                <span class="text-[11px] text-on-surface-variant">Bulk gifting and team orders</span>
+              </label>
+            </div>
+          </div>
+
+          {% if selected_hamper %}
+          <div class="flex items-center gap-3 p-3 bg-primary-fixed/40 border border-outline-variant/60">
+            {% if selected_hamper.cover_image %}
+              <img src="{{ selected_hamper.cover_image_url }}" alt="{{ selected_hamper.name }}" class="w-12 h-12 object-cover">
+            {% endif %}
+            <div class="flex-1">
+              <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-outline">Selected product</div>
+              <div class="text-sm font-bold text-on-surface">{{ selected_hamper.name }}</div>
+              <div class="text-[11px] text-on-surface-variant">SKU {{ selected_hamper.sku }}</div>
+            </div>
+            <a href="/corporate/" class="text-xs text-primary hover:underline">Clear</a>
+          </div>
+          {% endif %}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs font-bold text-on-surface mb-1 block">Your Name <span class="text-error">*</span></label>
+              <input name="contact_person" class="wd-input" placeholder="Priya Sharma" required>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-on-surface mb-1 block">Company Name <span class="text-error">*</span></label>
+              <input name="company_name" class="wd-input" placeholder="ACME Corp" required>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs font-bold text-on-surface mb-1 block">Phone / WhatsApp <span class="text-error">*</span></label>
+              <input name="phone" type="tel" class="wd-input" placeholder="+91 9XXXXXXXXX" required>
+              <p class="text-[11px] text-on-surface-variant mt-1">We’ll confirm via WhatsApp first.</p>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-on-surface mb-1 block">Email Address</label>
+              <input name="email" type="email" class="wd-input" placeholder="priya@acmecorp.com">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs font-bold text-on-surface mb-1 block">Quantity Needed <span class="text-error">*</span></label>
+              <input name="quantity" type="number" min="1" value="25" class="wd-input" required>
+              <p class="text-[11px] text-on-surface-variant mt-1">MOQ: 25 units · Tiered pricing available.</p>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-on-surface mb-1 block">Event / Occasion</label>
+              <select name="requirement" class="wd-input">
+                <option value="">Select occasion...</option>
+                <optgroup label="Corporate">
+                  <option value="Corporate Christmas Gift">Corporate Christmas Gift</option>
+                  <option value="Corporate Gifts for Women's Day">Corporate Gifts for Women's Day</option>
+                  <option value="Corporate New Year Gift">Corporate New Year Gift</option>
+                  <option value="Corporate Diwali Gift">Corporate Diwali Gift</option>
+                </optgroup>
+                <optgroup label="Wedding">
+                  <option value="Wedding Accessories">Wedding Accessories</option>
+                  <option value="Wedding Return Gift">Wedding Return Gift</option>
+                  <option value="Wedding Hampers">Wedding Hampers</option>
+                </optgroup>
+                <option value="Custom / Other">Custom / Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-on-surface mb-1 block">Delivery Address</label>
+            <textarea name="delivery_address" rows="2" class="wd-input" placeholder="City, State (full address can be shared later)"></textarea>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-on-surface mb-1 block">Additional Requirements / Customization Notes</label>
+            <textarea name="customization_details" rows="3" class="wd-input" placeholder="Logo placement, items to include, delivery date, budget per hamper..."></textarea>
+          </div>
+
+          <div class="flex items-start gap-3 bg-surface-container-low border border-outline-variant/60 p-3">
+            <span class="material-symbols-outlined text-secondary">verified_user</span>
+            <p class="text-xs text-on-surface-variant">Your details stay private and help us deliver an accurate quote. Expect a WhatsApp confirmation followed by a quick call.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button type="submit" class="flex-1 wd-btn wd-btn-primary py-3 justify-center">Submit Inquiry</button>
+            <a href="https://wa.me/{{ whatsapp_number|default:'917397827703' }}?text=Hi%2C%20I%20want%20to%20discuss%20a%20bulk%20corporate%20hamper%20order.%20Can%20you%20help%3F" target="_blank" class="flex-1 wd-btn wd-btn-outline py-3 justify-center">WhatsApp Instead</a>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="space-y-5">
+
+        <div class="bg-surface-container-lowest border border-outline-variant/40 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <p class="wd-kicker text-primary">Why teams choose us</p>
+            <span class="text-[10px] font-bold text-outline">Trusted by HR & CXOs</span>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-start gap-3 p-3 border border-outline-variant/20">
+              <span class="material-symbols-outlined text-primary">redeem</span>
+              <div>
+                <p class="text-sm font-bold text-on-surface">Curated hampers</p>
+                <p class="text-xs text-on-surface-variant">Designed for onboarding, events, and festive drops</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 border border-outline-variant/20">
+              <span class="material-symbols-outlined text-primary">branding_watermark</span>
+              <div>
+                <p class="text-sm font-bold text-on-surface">Branding ready</p>
+                <p class="text-xs text-on-surface-variant">Logo sleeves, ribbons, cards, QR inserts</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 border border-outline-variant/20">
+              <span class="material-symbols-outlined text-primary">schedule</span>
+              <div>
+                <p class="text-sm font-bold text-on-surface">Fast SLAs</p>
+                <p class="text-xs text-on-surface-variant">Quote in 2 hours, dispatch from 72h</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3 border border-outline-variant/20">
+              <span class="material-symbols-outlined text-primary">verified</span>
+              <div>
+                <p class="text-sm font-bold text-on-surface">Quality assured</p>
+                <p class="text-xs text-on-surface-variant">QC checklist + photo confirmation on request</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest border border-outline-variant/40 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <p class="wd-kicker text-primary">Talk to a human</p>
+            <span class="text-[10px] font-bold text-outline">Instant</span>
+          </div>
+          <div class="space-y-3">
+            <a href="https://wa.me/{{ whatsapp_number|default:'917397827703' }}" target="_blank" class="flex items-center gap-3 p-3 border border-outline-variant/30 hover:border-primary transition-colors">
+              <span class="material-symbols-outlined text-primary">chat</span>
+              <div>
+                <p class="text-sm font-bold text-on-surface">WhatsApp</p>
+                <p class="text-xs text-on-surface-variant">+91 7397 827 703 · Instant reply</p>
+              </div>
+            </a>
+            <a href="tel:{{ phone_number_raw|default:'+917397827703' }}" class="flex items-center gap-3 p-3 border border-outline-variant/30 hover:border-primary transition-colors">
+              <span class="material-symbols-outlined text-primary">call</span>
+              <div>
+                <p class="text-sm font-bold text-on-surface">Call us</p>
+                <p class="text-xs text-on-surface-variant">Mon–Sat 9am–7pm IST</p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        {% if products %}
+        <div class="bg-surface-container-lowest border border-outline-variant/40 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <p class="wd-kicker text-primary">Popular hampers</p>
+            <a href="/products/" class="text-[11px] font-bold text-primary hover:underline">View all</a>
+          </div>
+          <div class="space-y-2">
+            {% for p in products|slice:":5" %}
+            <a href="{% url 'product_detail' p.id %}" class="flex items-center gap-3 p-2 border border-transparent hover:border-outline-variant/50 transition-colors">
+              <div class="w-11 h-11 bg-surface-container-high overflow-hidden">
+                {% if p.cover_image %}
+                  <img src="{{ p.cover_image_url }}" alt="{{ p.name }}" class="w-full h-full object-cover">
+                {% else %}
+                  <div class="w-full h-full flex items-center justify-center text-[10px] text-outline">No image</div>
+                {% endif %}
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-bold text-on-surface truncate">{{ p.name }}</p>
+                <p class="text-[11px] text-on-surface-variant">MOQ {{ p.min_bulk_quantity }} · SKU {{ p.sku }}</p>
+              </div>
+              <span class="material-symbols-outlined text-outline text-base">chevron_right</span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

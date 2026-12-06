@@ -1,0 +1,66 @@
+{% extends "dashboard/_admin_base.html" %}
+{% block title %}Add Section{% endblock %}
+{% block page_title %}Add Homepage Section{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="breadcrumb">
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <span class="material-symbols-outlined" style="font-size:12px">chevron_right</span>
+      <a href="{% url 'dashboard_sections' %}">Sections</a>
+      <span class="material-symbols-outlined" style="font-size:12px">chevron_right</span>
+      Add
+    </div>
+    <h1>Add Section</h1>
+  </div>
+</div>
+
+<form method="post" style="max-width:520px">
+  {% csrf_token %}
+  <div class="card">
+    <div class="form-section">
+      <div class="form-section-title">Section Info</div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Title *</label>
+        <input class="form-input" name="title" required placeholder="e.g. Corporate Welcome Kits">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Section Type</label>
+        <select class="form-select" name="section_type">
+          {% for val, label in section_choices %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Subtitle</label>
+        <textarea class="form-textarea" name="subtitle" rows="2" placeholder="Optional tagline shown below section title"></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label class="form-label">Position</label>
+        <input class="form-input" type="number" name="position" value="0" min="0">
+        <span class="form-hint">Lower number = displayed first on homepage</span>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Categories to show (optional)</label>
+        <select class="form-select" name="categories" multiple size="6">
+          {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+        <span class="form-hint">Hold Ctrl/Cmd to select multiple categories</span>
+      </div>
+      <label class="form-check">
+        <input type="checkbox" name="is_active" checked>
+        Active (visible on homepage)
+      </label>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <span class="material-symbols-outlined" style="font-size:15px">save</span>
+        Create Section
+      </button>
+      <a href="{% url 'dashboard_sections' %}" class="btn btn-outline">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

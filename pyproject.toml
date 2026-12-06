@@ -1,0 +1,2 @@
+[tool.vercel]
+entrypoint = "delights_backend.core.core.wsgi:application"

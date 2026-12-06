@@ -1,0 +1,141 @@
+{% extends "dashboard/_admin_base.html" %}
+{% block title %}Hampers{% endblock %}
+{% block page_title %}Manage Hampers{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="breadcrumb">
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <span class="material-symbols-outlined" style="font-size:12px">chevron_right</span>
+      Hampers
+    </div>
+    <h1>Hampers <span style="font-size:.82rem;font-weight:500;color:var(--mist)">({{ products|length }})</span></h1>
+  </div>
+  <a href="{% url 'dashboard_create_product' %}" class="btn btn-primary">
+    <span class="material-symbols-outlined" style="font-size:15px">add</span>
+    Add Hamper
+  </a>
+</div>
+
+<!-- Filter bar -->
+<div class="card" style="margin-bottom:12px;padding:12px 16px;overflow:visible">
+  <form method="get" class="filter-bar">
+    <input name="q" value="{{ search_q }}" placeholder="Search by name…" class="form-input" style="min-width:200px">
+    <select name="category" class="form-select">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if cat_filter == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" class="form-select">
+      <option value="">All Status</option>
+      <option value="active" {% if status_filter == "active" %}selected{% endif %}>Active</option>
+      <option value="hidden" {% if status_filter == "hidden" %}selected{% endif %}>Hidden</option>
+      <option value="featured" {% if status_filter == "featured" %}selected{% endif %}>Featured</option>
+    </select>
+    <button type="submit" class="btn btn-outline">
+      <span class="material-symbols-outlined" style="font-size:14px">filter_list</span>
+      Filter
+    </button>
+    {% if search_q or cat_filter or status_filter %}
+      <a href="{% url 'dashboard_products' %}" class="btn btn-outline">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Hamper</th>
+          <th>Category</th>
+          <th>Price Label</th>
+          <th>MOQ</th>
+          <th>Tags</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              {% if p.cover_image %}
+                <img src="{{ p.cover_image_url }}" style="width:40px;height:40px;border-radius:var(--radius);object-fit:cover;flex-shrink:0;border:1px solid var(--border)">
+              {% else %}
+                <div style="width:40px;height:40px;border-radius:var(--radius);background:var(--surface-container);flex-shrink:0;border:1px solid var(--border);display:flex;align-items:center;justify-content:center">
+                  <span class="material-symbols-outlined" style="font-size:16px;color:var(--mist)">image</span>
+                </div>
+              {% endif %}
+              <div>
+                <div style="font-weight:800">{{ p.name }}</div>
+                {% if p.short_description %}
+                  <div style="font-size:.7rem;color:var(--mist)">{{ p.short_description|truncatechars:46 }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </td>
+          <td>
+            {% if p.category %}<span class="badge badge-gray">{{ p.category.name }}</span>
+            {% else %}<span style="color:var(--mist)">—</span>{% endif %}
+          </td>
+          <td style="font-size:.76rem;color:var(--ash)">
+            {% if p.base_price %}₹ {{ p.base_price|floatformat:0 }}
+            {% elif p.price_label %}{{ p.price_label }}
+            {% else %}Quote-based{% endif %}
+          </td>
+          <td style="font-weight:800">{{ p.min_bulk_quantity }}</td>
+          <td style="white-space:nowrap">
+            {% if p.is_featured %}<span class="badge badge-yellow" style="margin-right:3px">Featured</span>{% endif %}
+            {% if p.is_event_special %}<span class="badge badge-blue" style="margin-right:3px">Event</span>{% endif %}
+            {% if p.is_bestseller %}<span class="badge badge-gold" style="margin-right:3px">Bestseller</span>{% endif %}
+            {% if p.is_new %}<span class="badge badge-purple">New</span>{% endif %}
+          </td>
+          <td>
+            {% if p.is_active %}<span class="badge badge-green">Live</span>
+            {% else %}<span class="badge badge-red">Hidden</span>{% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:4px;align-items:center">
+              <a href="/products/{{ p.id }}/" target="_blank" class="btn btn-outline btn-sm btn-icon" title="View on site">
+                <span class="material-symbols-outlined">open_in_new</span>
+              </a>
+              <a href="{% url 'dashboard_edit_product' p.id %}" class="btn btn-outline btn-sm btn-icon" title="Edit">
+                <span class="material-symbols-outlined">edit</span>
+              </a>
+              <a href="{% url 'dashboard_toggle_bestseller' p.id %}" class="btn btn-outline btn-sm btn-icon" title="Toggle Bestseller">
+                {% if p.is_bestseller %}
+                  <span class="material-symbols-outlined" style="color:#f5b400">star</span>
+                {% else %}
+                  <span class="material-symbols-outlined">star_border</span>
+                {% endif %}
+              </a>
+              <a href="{% url 'dashboard_toggle_product' p.id %}" class="btn btn-outline btn-sm btn-icon" title="{% if p.is_active %}Hide{% else %}Show{% endif %}">
+                {% if p.is_active %}
+                  <span class="material-symbols-outlined">visibility_off</span>
+                {% else %}
+                  <span class="material-symbols-outlined">visibility</span>
+                {% endif %}
+              </a>
+              <a href="{% url 'dashboard_delete_product' p.id %}" class="btn btn-danger btn-sm btn-icon" title="Delete">
+                <span class="material-symbols-outlined">delete</span>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="tbl-empty">
+            No hampers found.
+            <a href="{% url 'dashboard_create_product' %}" style="color:var(--primary);font-weight:800">Add the first one →</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

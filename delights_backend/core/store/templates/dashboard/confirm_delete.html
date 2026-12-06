@@ -1,0 +1,24 @@
+{% extends "dashboard/_admin_base.html" %}
+{% block title %}Confirm Delete{% endblock %}
+{% block page_title %}Delete Confirmation{% endblock %}
+
+{% block content %}
+<div class="danger-zone">
+  <div class="danger-icon">
+    <span class="material-symbols-outlined">delete_forever</span>
+  </div>
+  <h2>Delete {{ type }}</h2>
+  <p>
+    Are you sure you want to delete <strong style="color:var(--ink)">"{{ object }}"</strong>?<br>
+    This action <strong>cannot be undone</strong>.
+  </p>
+  <form method="post" style="display:flex;gap:8px;justify-content:center">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">
+      <span class="material-symbols-outlined" style="font-size:15px">delete</span>
+      Yes, Delete
+    </button>
+    <a href="javascript:history.back()" class="btn btn-outline">Cancel</a>
+  </form>
+</div>
+{% endblock %}
